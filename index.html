@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Расписание 2 курс</title>
+    <title>Расписание занятий</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -13,245 +13,678 @@
             background-color: #f5f5f5;
         }
         h1 {
-            color: #2c3e50;
             text-align: center;
+            color: #333;
         }
-        .container {
+        .calendar-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        #datePicker {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        .schedule-container {
             background-color: white;
-            padding: 20px;
             border-radius: 8px;
+            padding: 20px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
-        .date-picker {
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        #date-selector {
-            padding: 8px;
-            font-size: 16px;
-            border-radius: 4px;
-            border: 1px solid #ddd;
-        }
-        .schedule {
-            margin-top: 20px;
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
         }
         .day-title {
             font-size: 24px;
-            color: #2c3e50;
+            font-weight: bold;
+            color: #333;
+        }
+        .day-date {
+            font-size: 18px;
+            color: #666;
+        }
+        .quote {
+            font-style: italic;
+            color: #e74c3c;
             margin-bottom: 15px;
             text-align: center;
-        }
-        .no-classes {
-            text-align: center;
-            color: #7f8c8d;
-            font-style: italic;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
         }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            margin-top: 15px;
         }
         th, td {
-            padding: 12px;
+            padding: 12px 15px;
             text-align: left;
             border-bottom: 1px solid #ddd;
         }
         th {
-            background-color: #3498db;
-            color: white;
-        }
-        tr:nth-child(even) {
             background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f9f9f9;
         }
         .lecture {
-            color: #e74c3c;
+            color: #3498db;
             font-weight: bold;
+        }
+        .no-classes {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 20px;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Расписание занятий 2 курс</h1>
-        
-        <div class="date-picker">
-            <label for="date-selector">Выберите дату: </label>
-            <input type="date" id="date-selector">
+    <h1>Расписание занятий</h1>
+    
+    <div class="calendar-container">
+        <input type="date" id="datePicker" min="2025-09-01" max="2025-12-31" value="2025-09-01">
+    </div>
+    
+    <div class="schedule-container">
+        <div class="day-header">
+            <div class="day-title" id="dayTitle">Понедельник</div>
+            <div class="day-date" id="dayDate">1 сентября 2025</div>
         </div>
         
-        <div class="schedule" id="schedule">
-            <p class="no-classes">Выберите дату, чтобы увидеть расписание</p>
+        <div id="specialQuote"></div>
+        
+        <div id="scheduleContent">
+            <table>
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Время</th>
+                        <th>Предмет</th>
+                        <th>Примечание</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleTable">
+                    <!-- Расписание будет загружено здесь -->
+                </tbody>
+            </table>
         </div>
     </div>
 
     <script>
-        // Расписание данных
+        // Расписание на все дни
         const scheduleData = {
-            // Сентябрь
             "2025-09-01": [
-                { time: "8:30-10:00", subject: "Гистология", isLecture: false },
-                { time: "11:00-12:30", subject: "Элективная физ-ра", isLecture: false },
-                { time: "12:40-14:10", subject: "Элективная физ-ра", isLecture: false },
-                { time: "14:40-16:10", subject: "Анатомия", isLecture: true },
-                { time: "16:20-17:50", subject: "Биохимия", isLecture: true },
-                { time: "18:00-19:30", subject: "Физиология", isLecture: true }
+                { time: "8:30-10:00", subject: "Гистология", note: "" },
+                { time: "11:00-12:30", subject: "Элективная физ-ра", note: "" },
+                { time: "12:40-14:10", subject: "Элективная физ-ра", note: "" },
+                { time: "14:40-16:10", subject: "Анатомия", note: "ЛЕКЦИЯ" },
+                { time: "16:20-17:50", subject: "Биохимия", note: "ЛЕКЦИЯ" },
+                { time: "18:00-19:30", subject: "Физиология", note: "ЛЕКЦИЯ" }
             ],
             "2025-09-02": [
-                { time: "8:30-10:00", subject: "Анатомия", isLecture: false },
-                { time: "10:40-12:10", subject: "БЖД", isLecture: false },
-                { time: "17:00-18:30", subject: "Цифровое здравоохранение", isLecture: true },
-                { time: "18:40-20:10", subject: "Экономика", isLecture: true }
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "БЖД", note: "" },
+                { time: "17:00-18:30", subject: "Цифровое здравоохранение", note: "ЛЕКЦИЯ" },
+                { time: "18:40-20:10", subject: "Экономика", note: "ЛЕКЦИЯ" }
             ],
             "2025-09-03": [
-                { time: "8:00-9:30", subject: "Сестринское дело", isLecture: false },
-                { time: "10:00-11:30", subject: "Философия", isLecture: false },
-                { time: "12:20-13:50", subject: "Экономика", isLecture: false }
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
             ],
             "2025-09-04": [
-                { time: "8:30-10:00", subject: "Анатомия", isLecture: false },
-                { time: "10:40-12:10", subject: "Ин.яз", isLecture: false },
-                { time: "12:50-14:20", subject: "Введение в информационные технологии", isLecture: false },
-                { time: "16:50-18:20", subject: "БЖД", isLecture: true }
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "БЖД", note: "ЛЕКЦИЯ" }
             ],
             "2025-09-05": [
-                { time: "12:20-13:50", subject: "Физиология", isLecture: false },
-                { time: "14:00-15:30", subject: "Физиология", isLecture: false },
-                { time: "15:40-17:10", subject: "Биохимия", isLecture: false },
-                { time: "17:20-18:50", subject: "Биохимия", isLecture: false }
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" },
+                { time: "15:40-17:10", subject: "Биохимия", note: "" },
+                { time: "17:20-18:50", subject: "Биохимия", note: "" }
             ],
             "2025-09-06": [],
-            
-            // Повторяющиеся недели в сентябре
             "2025-09-08": [
-                { time: "8:30-10:00", subject: "Гистология", isLecture: false },
-                { time: "11:00-12:30", subject: "Элективная физ-ра", isLecture: false },
-                { time: "12:40-14:10", subject: "Элективная физ-ра", isLecture: false },
-                { time: "14:40-16:10", subject: "Анатомия", isLecture: true },
-                { time: "16:20-17:50", subject: "Гистология", isLecture: true },
-                { time: "18:00-19:30", subject: "Физиология", isLecture: true }
+                { time: "8:30-10:00", subject: "Гистология", note: "" },
+                { time: "11:00-12:30", subject: "Элективная физ-ра", note: "" },
+                { time: "12:40-14:10", subject: "Элективная физ-ра", note: "" },
+                { time: "14:40-16:10", subject: "Анатомия", note: "ЛЕКЦИЯ" },
+                { time: "16:20-17:50", subject: "Гистология", note: "ЛЕКЦИЯ" },
+                { time: "18:00-19:30", subject: "Физиология", note: "ЛЕКЦИЯ" }
             ],
             "2025-09-09": [
-                { time: "8:30-10:00", subject: "Анатомия", isLecture: false },
-                { time: "10:40-12:10", subject: "БЖД", isLecture: false },
-                { time: "17:00-18:30", subject: "Философия", isLecture: true },
-                { time: "18:40-20:10", subject: "Сестринское дело", isLecture: true }
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "БЖД", note: "" },
+                { time: "17:00-18:30", subject: "Философия", note: "ЛЕКЦИЯ" },
+                { time: "18:40-20:10", subject: "Сестринское дело", note: "ЛЕКЦИЯ" }
             ],
             "2025-09-10": [
-                { time: "8:00-9:30", subject: "Сестринское дело", isLecture: false },
-                { time: "10:00-11:30", subject: "Философия", isLecture: false },
-                { time: "12:20-13:50", subject: "Экономика", isLecture: false }
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
             ],
             "2025-09-11": [
-                { time: "8:30-10:00", subject: "Анатомия", isLecture: false },
-                { time: "10:40-12:10", subject: "Ин.яз", isLecture: false },
-                { time: "12:50-14:20", subject: "Введение в информационные технологии", isLecture: false },
-                { time: "16:50-18:20", subject: "Введение в информационные технологии", isLecture: true }
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "Введение в информационные технологии", note: "ЛЕКЦИЯ" }
             ],
             "2025-09-12": [
-                { time: "12:20-13:50", subject: "Физиология", isLecture: false },
-                { time: "14:00-15:30", subject: "Физиология", isLecture: false },
-                { time: "15:40-17:10", subject: "Биохимия", isLecture: false },
-                { time: "17:20-18:50", subject: "Биохимия", isLecture: false }
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" },
+                { time: "15:40-17:10", subject: "Биохимия", note: "" },
+                { time: "17:20-18:50", subject: "Биохимия", note: "" }
             ],
             "2025-09-13": [],
-            
-            // Октябрь
+            "2025-09-15": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" },
+                { time: "11:00-12:30", subject: "Элективная физ-ра", note: "" },
+                { time: "12:40-14:10", subject: "Элективная физ-ра", note: "" },
+                { time: "14:40-16:10", subject: "Анатомия", note: "ЛЕКЦИЯ" },
+                { time: "16:20-17:50", subject: "Биохимия", note: "ЛЕКЦИЯ" },
+                { time: "18:00-19:30", subject: "Физиология", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-09-16": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "БЖД", note: "" },
+                { time: "17:00-18:30", subject: "Цифровое здравоохранение", note: "ЛЕКЦИЯ" },
+                { time: "18:40-20:10", subject: "Экономика", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-09-17": [
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
+            ],
+            "2025-09-18": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "БЖД", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-09-19": [
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" },
+                { time: "15:40-17:10", subject: "Биохимия", note: "" },
+                { time: "17:20-18:50", subject: "Биохимия", note: "" }
+            ],
+            "2025-09-20": [],
+            "2025-09-22": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" },
+                { time: "11:00-12:30", subject: "Элективная физ-ра", note: "" },
+                { time: "12:40-14:10", subject: "Элективная физ-ра", note: "" },
+                { time: "14:40-16:10", subject: "Анатомия", note: "ЛЕКЦИЯ" },
+                { time: "16:20-17:50", subject: "Гистология", note: "ЛЕКЦИЯ" },
+                { time: "18:00-19:30", subject: "Физиология", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-09-23": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "БЖД", note: "" },
+                { time: "17:00-18:30", subject: "Философия", note: "ЛЕКЦИЯ" },
+                { time: "18:40-20:10", subject: "Сестринское дело", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-09-24": [
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
+            ],
+            "2025-09-25": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "Введение в информационные технологии", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-09-26": [
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" },
+                { time: "15:40-17:10", subject: "Биохимия", note: "" },
+                { time: "17:20-18:50", subject: "Биохимия", note: "" }
+            ],
+            "2025-09-27": [],
+            "2025-09-29": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" },
+                { time: "11:00-12:30", subject: "Элективная физ-ра", note: "" },
+                { time: "12:40-14:10", subject: "Элективная физ-ра", note: "" },
+                { time: "14:40-16:10", subject: "Анатомия", note: "ЛЕКЦИЯ" },
+                { time: "16:20-17:50", subject: "Биохимия", note: "ЛЕКЦИЯ" },
+                { time: "18:00-19:30", subject: "Физиология", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-09-30": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "БЖД", note: "" },
+                { time: "17:00-18:30", subject: "Цифровое здравоохранение", note: "ЛЕКЦИЯ" },
+                { time: "18:40-20:10", subject: "Экономика", note: "ЛЕКЦИЯ" }
+            ],
             "2025-10-01": [
-                { time: "8:00-9:30", subject: "Сестринское дело", isLecture: false },
-                { time: "10:00-11:30", subject: "Философия", isLecture: false },
-                { time: "12:20-13:50", subject: "Экономика", isLecture: false }
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
             ],
             "2025-10-02": [
-                { time: "8:30-10:00", subject: "Анатомия", isLecture: false },
-                { time: "10:40-12:10", subject: "Ин.яз", isLecture: false },
-                { time: "12:50-14:20", subject: "Введение в информационные технологии", isLecture: false },
-                { time: "16:50-18:20", subject: "БЖД", isLecture: true }
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "БЖД", note: "ЛЕКЦИЯ" }
             ],
             "2025-10-03": [
-                { time: "12:20-13:50", subject: "Физиология", isLecture: false },
-                { time: "14:00-15:30", subject: "Физиология", isLecture: false },
-                { time: "15:40-17:10", subject: "Биохимия", isLecture: false },
-                { time: "17:20-18:50", subject: "Биохимия", isLecture: false }
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" },
+                { time: "15:40-17:10", subject: "Биохимия", note: "" },
+                { time: "17:20-18:50", subject: "Биохимия", note: "" }
             ],
             "2025-10-04": [],
-            
-            // Ноябрь
-            "2025-11-01": [
-                { time: "8:30-10:00", subject: "Цифровое здравоохранение", isLecture: false },
-                { time: "10:10-11:40", subject: "Цифровое здравоохранение", isLecture: false }
+            "2025-10-06": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" },
+                { time: "11:00-12:30", subject: "Элективная физ-ра", note: "" },
+                { time: "12:40-14:10", subject: "Элективная физ-ра", note: "" },
+                { time: "14:40-16:10", subject: "Анатомия", note: "ЛЕКЦИЯ" },
+                { time: "16:20-17:50", subject: "Гистология", note: "ЛЕКЦИЯ" },
+                { time: "18:00-19:30", subject: "Физиология", note: "ЛЕКЦИЯ" }
             ],
-            
-            // Декабрь
+            "2025-10-07": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "БЖД", note: "" },
+                { time: "17:00-18:30", subject: "Философия", note: "ЛЕКЦИЯ" },
+                { time: "18:40-20:10", subject: "Сестринское дело", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-10-08": [
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
+            ],
+            "2025-10-09": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "Введение в информационные технологии", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-10-10": [
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" },
+                { time: "15:40-17:10", subject: "Биохимия", note: "" },
+                { time: "17:20-18:50", subject: "Биохимия", note: "" }
+            ],
+            "2025-10-11": [],
+            "2025-10-13": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" },
+                { time: "11:00-12:30", subject: "Элективная физ-ра", note: "" },
+                { time: "12:40-14:10", subject: "Элективная физ-ра", note: "" },
+                { time: "14:40-16:10", subject: "Анатомия", note: "ЛЕКЦИЯ" },
+                { time: "16:20-17:50", subject: "Биохимия", note: "ЛЕКЦИЯ" },
+                { time: "18:00-19:30", subject: "Физиология", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-10-14": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "БЖД", note: "" },
+                { time: "17:00-18:30", subject: "Цифровое здравоохранение", note: "ЛЕКЦИЯ" },
+                { time: "18:40-20:10", subject: "Экономика", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-10-15": [
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
+            ],
+            "2025-10-16": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "БЖД", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-10-17": [
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" },
+                { time: "15:40-17:10", subject: "Биохимия", note: "" },
+                { time: "17:20-18:50", subject: "Биохимия", note: "" }
+            ],
+            "2025-10-18": [],
+            "2025-10-20": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" }
+            ],
+            "2025-10-21": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "БЖД", note: "" },
+                { time: "17:00-18:30", subject: "Философия", note: "ЛЕКЦИЯ" },
+                { time: "18:40-20:10", subject: "Сестринское дело", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-10-22": [
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
+            ],
+            "2025-10-23": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "Введение в информационные технологии", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-10-24": [
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" },
+                { time: "15:40-17:10", subject: "Биохимия", note: "" },
+                { time: "17:20-18:50", subject: "Биохимия", note: "" }
+            ],
+            "2025-10-25": [],
+            "2025-10-27": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" }
+            ],
+            "2025-10-28": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "17:00-18:30", subject: "Цифровое здравоохранение", note: "ЛЕКЦИЯ" },
+                { time: "18:40-20:10", subject: "Экономика", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-10-29": [
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
+            ],
+            "2025-10-30": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "БЖД", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-10-31": [
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" },
+                { time: "15:40-17:10", subject: "Биохимия", note: "" },
+                { time: "17:20-18:50", subject: "Биохимия", note: "" }
+            ],
+            "2025-11-01": [
+                { time: "8:30-10:00", subject: "Цифровое здравоохранение", note: "" },
+                { time: "10:10-11:40", subject: "Цифровое здравоохранение", note: "" }
+            ],
+            "2025-11-03": [
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
+            ],
+            "2025-11-04": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "Введение в информационные технологии", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-11-05": [],
+            "2025-11-10": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" }
+            ],
+            "2025-11-11": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Цифровое здравоохранение", note: "" },
+                { time: "12:20-13:50", subject: "Цифровое здравоохранение", note: "" },
+                { time: "17:10-18:30", subject: "Цифровое здравоохранение", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-11-12": [
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
+            ],
+            "2025-11-13": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "Гистология", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-11-14": [
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" },
+                { time: "15:40-17:10", subject: "Биохимия", note: "" },
+                { time: "17:20-18:50", subject: "Биохимия", note: "" }
+            ],
+            "2025-11-15": [],
+            "2025-11-17": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" }
+            ],
+            "2025-11-18": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Цифровое здравоохранение", note: "" },
+                { time: "12:20-13:50", subject: "Цифровое здравоохранение", note: "ЛЕКЦИЯ" },
+                { time: "17:00-18:30", subject: "Философия", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-11-19": [
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
+            ],
+            "2025-11-20": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "Введение в информационные технологии", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-11-21": [
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" },
+                { time: "15:40-17:10", subject: "Биохимия", note: "" },
+                { time: "17:20-18:50", subject: "Биохимия", note: "" }
+            ],
+            "2025-11-22": [],
+            "2025-11-24": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" }
+            ],
+            "2025-11-25": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Цифровое здравоохранение", note: "" },
+                { time: "12:20-13:50", subject: "Цифровое здравоохранение", note: "" }
+            ],
+            "2025-11-26": [
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
+            ],
+            "2025-11-27": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", note: "" },
+                { time: "16:50-18:20", subject: "БЖД", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-11-28": [],
+            "2025-11-29": [],
             "2025-12-01": [
-                { time: "8:30-10:00", subject: "Гистология", isLecture: false },
-                { time: "14:40-16:10", subject: "Анатомия", isLecture: true },
-                { time: "16:20-17:50", subject: "Гистология", isLecture: true }
+                { time: "8:30-10:00", subject: "Гистология", note: "" }
             ],
             "2025-12-02": [
-                { time: "8:30-10:00", subject: "Анатомия", isLecture: false },
-                { time: "10:40-12:10", subject: "Цифровое здравоохранение", isLecture: false },
-                { time: "12:20-13:50", subject: "Цифровое здравоохранение", isLecture: false },
-                { time: "17:10-18:30", subject: "Философия", isLecture: true }
-            ]
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Цифровое здравоохранение", note: "" },
+                { time: "12:20-13:50", subject: "Цифровое здравоохранение", note: "" },
+                { time: "17:10-18:30", subject: "Философия", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-12-03": [
+                { time: "8:00-9:30", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Философия", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" },
+                { time: "14:30-16:00", subject: "Гистология", note: "" }
+            ],
+            "2025-12-04": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:20-13:50", subject: "Ин.яз", note: "" }
+            ],
+            "2025-12-05": [
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" }
+            ],
+            "2025-12-06": [],
+            "2025-12-08": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" }
+            ],
+            "2025-12-09": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Цифровое здравоохранение", note: "" },
+                { time: "12:20-13:50", subject: "Цифровое здравоохранение", note: "" }
+            ],
+            "2025-12-10": [
+                { time: "8:20-9:50", subject: "Сестринское дело", note: "" },
+                { time: "10:00-11:30", subject: "Сестринское дело", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" },
+                { time: "14:30-16:00", subject: "Гистология", note: "" }
+            ],
+            "2025-12-11": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:20-13:50", subject: "Ин.яз", note: "" }
+            ],
+            "2025-12-12": [
+                { time: "12:20-13:50", subject: "Физиология", note: "" },
+                { time: "14:00-15:30", subject: "Физиология", note: "" }
+            ],
+            "2025-12-13": [],
+            "2025-12-15": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" }
+            ],
+            "2025-12-16": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Цифровое здравоохранение", note: "" },
+                { time: "12:20-13:50", subject: "Цифровое здравоохранение", note: "" },
+                { time: "17:10-18:30", subject: "Цифровое здравоохранение", note: "ЛЕКЦИЯ" }
+            ],
+            "2025-12-17": [
+                { time: "10:00-11:30", subject: "Сестринское дело", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" }
+            ],
+            "2025-12-18": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" },
+                { time: "12:20-13:50", subject: "Ин.яз", note: "" }
+            ],
+            "2025-12-19": [
+                { time: "12:20-13:50", subject: "Ин.яз", note: "" }
+            ],
+            "2025-12-20": [],
+            "2025-12-22": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" }
+            ],
+            "2025-12-23": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Цифровое здравоохранение", note: "" },
+                { time: "12:20-13:50", subject: "Цифровое здравоохранение", note: "" }
+            ],
+            "2025-12-24": [
+                { time: "10:00-11:30", subject: "Сестринское дело", note: "" },
+                { time: "12:20-13:50", subject: "Экономика", note: "" },
+                { time: "14:30-16:00", subject: "Гистология", note: "" }
+            ],
+            "2025-12-25": [
+                { time: "8:30-10:00", subject: "Анатомия", note: "" },
+                { time: "10:40-12:10", subject: "Ин.яз", note: "" }
+            ],
+            "2025-12-26": [],
+            "2025-12-27": [],
+            "2025-12-29": [
+                { time: "8:30-10:00", subject: "Гистология", note: "" }
+            ],
+            "2025-12-30": [
+                { time: "10:40-12:10", subject: "Цифровое здравоохранение", note: "" },
+                { time: "12:20-13:50", subject: "Цифровое здравоохранение", note: "" }
+            ],
+            "2025-12-31": []
         };
 
+        // Специальные цитаты для определенных дат
+        const specialQuotes = {
+            "2025-09-03": "Календарь перевернул?))))",
+            "2025-12-01": "Ой, а что это у вас на носу? Сопля? Нет, Новый Год!!",
+            "2025-12-31": "С Новым Годом! :3"
+        };
+
+        // Названия дней недели
+        const weekDays = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+
+        // Функция для форматирования даты
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const day = date.getDate();
+            const month = date.getMonth() + 1;
+            const year = date.getFullYear();
+            
+            const monthNames = [
+                "января", "февраля", "марта", "апреля", "мая", "июня",
+                "июля", "августа", "сентября", "октября", "ноября", "декабря"
+            ];
+            
+            return `${day} ${monthNames[month-1]} ${year}`;
+        }
+
         // Функция для отображения расписания на выбранную дату
-        function showSchedule(date) {
-            const scheduleDiv = document.getElementById('schedule');
-            const dateStr = date.toISOString().split('T')[0];
-            const daySchedule = scheduleData[dateStr] || [];
+        function showSchedule(selectedDate) {
+            const dateStr = selectedDate.toISOString().split('T')[0];
+            const dayOfWeek = weekDays[selectedDate.getDay()];
+            const formattedDate = formatDate(dateStr);
             
-            // Форматируем дату для отображения
-            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            const formattedDate = date.toLocaleDateString('ru-RU', options);
+            document.getElementById('dayTitle').textContent = dayOfWeek;
+            document.getElementById('dayDate').textContent = formattedDate;
             
-            if (daySchedule.length === 0) {
-                scheduleDiv.innerHTML = `
-                    <div class="day-title">${formattedDate}</div>
-                    <p class="no-classes">В этот день занятий нет</p>
-                `;
-                return;
+            // Проверяем, есть ли специальная цитата для этой даты
+            const quoteElement = document.getElementById('specialQuote');
+            if (specialQuotes[dateStr]) {
+                quoteElement.textContent = specialQuotes[dateStr];
+                quoteElement.style.display = 'block';
+            } else {
+                quoteElement.style.display = 'none';
             }
             
-            let tableHTML = `
-                <div class="day-title">${formattedDate}</div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Время</th>
-                            <th>Предмет</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-            `;
+            // Заполняем таблицу расписания
+            const scheduleTable = document.getElementById('scheduleTable');
+            scheduleTable.innerHTML = '';
             
-            daySchedule.forEach(item => {
-                const lectureClass = item.isLecture ? 'lecture' : '';
-                tableHTML += `
-                    <tr>
-                        <td>${item.time}</td>
-                        <td class="${lectureClass}">${item.subject}</td>
-                    </tr>
-                `;
-            });
-            
-            tableHTML += `
-                    </tbody>
-                </table>
-            `;
-            
-            scheduleDiv.innerHTML = tableHTML;
+            if (scheduleData[dateStr] && scheduleData[dateStr].length > 0) {
+                scheduleData[dateStr].forEach((item, index) => {
+                    const row = document.createElement('tr');
+                    
+                    const numberCell = document.createElement('td');
+                    numberCell.textContent = index + 1;
+                    row.appendChild(numberCell);
+                    
+                    const timeCell = document.createElement('td');
+                    timeCell.textContent = item.time;
+                    row.appendChild(timeCell);
+                    
+                    const subjectCell = document.createElement('td');
+                    subjectCell.textContent = item.subject;
+                    if (item.note === "ЛЕКЦИЯ") {
+                        subjectCell.classList.add('lecture');
+                    }
+                    row.appendChild(subjectCell);
+                    
+                    const noteCell = document.createElement('td');
+                    noteCell.textContent = item.note;
+                    row.appendChild(noteCell);
+                    
+                    scheduleTable.appendChild(row);
+                });
+            } else {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 4;
+                cell.textContent = 'Нет занятий';
+                cell.classList.add('no-classes');
+                row.appendChild(cell);
+                scheduleTable.appendChild(row);
+            }
         }
-        
+
         // Обработчик изменения даты
-        document.getElementById('date-selector').addEventListener('change', function(e) {
-            const selectedDate = new Date(e.target.value);
+        document.getElementById('datePicker').addEventListener('change', function() {
+            const selectedDate = new Date(this.value);
             showSchedule(selectedDate);
         });
-        
-        // Установка текущей даты по умолчанию
-        const today = new Date();
-        document.getElementById('date-selector').valueAsDate = today;
-        showSchedule(today);
+
+        // Инициализация при загрузке страницы
+        window.onload = function() {
+            const today = new Date('2025-09-01'); // Начинаем с 1 сентября
+            document.getElementById('datePicker').valueAsDate = today;
+            showSchedule(today);
+        };
     </script>
 </body>
 </html>
