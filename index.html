@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание 2 курс</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .date-picker {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        #date-selector {
+            padding: 8px;
+            font-size: 16px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .schedule {
+            margin-top: 20px;
+        }
+        .day-title {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .no-classes {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .lecture {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Расписание занятий 2 курс</h1>
+        
+        <div class="date-picker">
+            <label for="date-selector">Выберите дату: </label>
+            <input type="date" id="date-selector">
+        </div>
+        
+        <div class="schedule" id="schedule">
+            <p class="no-classes">Выберите дату, чтобы увидеть расписание</p>
+        </div>
+    </div>
+
+    <script>
+        // Расписание данных
+        const scheduleData = {
+            // Сентябрь
+            "2025-09-01": [
+                { time: "8:30-10:00", subject: "Гистология", isLecture: false },
+                { time: "11:00-12:30", subject: "Элективная физ-ра", isLecture: false },
+                { time: "12:40-14:10", subject: "Элективная физ-ра", isLecture: false },
+                { time: "14:40-16:10", subject: "Анатомия", isLecture: true },
+                { time: "16:20-17:50", subject: "Биохимия", isLecture: true },
+                { time: "18:00-19:30", subject: "Физиология", isLecture: true }
+            ],
+            "2025-09-02": [
+                { time: "8:30-10:00", subject: "Анатомия", isLecture: false },
+                { time: "10:40-12:10", subject: "БЖД", isLecture: false },
+                { time: "17:00-18:30", subject: "Цифровое здравоохранение", isLecture: true },
+                { time: "18:40-20:10", subject: "Экономика", isLecture: true }
+            ],
+            "2025-09-03": [
+                { time: "8:00-9:30", subject: "Сестринское дело", isLecture: false },
+                { time: "10:00-11:30", subject: "Философия", isLecture: false },
+                { time: "12:20-13:50", subject: "Экономика", isLecture: false }
+            ],
+            "2025-09-04": [
+                { time: "8:30-10:00", subject: "Анатомия", isLecture: false },
+                { time: "10:40-12:10", subject: "Ин.яз", isLecture: false },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", isLecture: false },
+                { time: "16:50-18:20", subject: "БЖД", isLecture: true }
+            ],
+            "2025-09-05": [
+                { time: "12:20-13:50", subject: "Физиология", isLecture: false },
+                { time: "14:00-15:30", subject: "Физиология", isLecture: false },
+                { time: "15:40-17:10", subject: "Биохимия", isLecture: false },
+                { time: "17:20-18:50", subject: "Биохимия", isLecture: false }
+            ],
+            "2025-09-06": [],
+            
+            // Повторяющиеся недели в сентябре
+            "2025-09-08": [
+                { time: "8:30-10:00", subject: "Гистология", isLecture: false },
+                { time: "11:00-12:30", subject: "Элективная физ-ра", isLecture: false },
+                { time: "12:40-14:10", subject: "Элективная физ-ра", isLecture: false },
+                { time: "14:40-16:10", subject: "Анатомия", isLecture: true },
+                { time: "16:20-17:50", subject: "Гистология", isLecture: true },
+                { time: "18:00-19:30", subject: "Физиология", isLecture: true }
+            ],
+            "2025-09-09": [
+                { time: "8:30-10:00", subject: "Анатомия", isLecture: false },
+                { time: "10:40-12:10", subject: "БЖД", isLecture: false },
+                { time: "17:00-18:30", subject: "Философия", isLecture: true },
+                { time: "18:40-20:10", subject: "Сестринское дело", isLecture: true }
+            ],
+            "2025-09-10": [
+                { time: "8:00-9:30", subject: "Сестринское дело", isLecture: false },
+                { time: "10:00-11:30", subject: "Философия", isLecture: false },
+                { time: "12:20-13:50", subject: "Экономика", isLecture: false }
+            ],
+            "2025-09-11": [
+                { time: "8:30-10:00", subject: "Анатомия", isLecture: false },
+                { time: "10:40-12:10", subject: "Ин.яз", isLecture: false },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", isLecture: false },
+                { time: "16:50-18:20", subject: "Введение в информационные технологии", isLecture: true }
+            ],
+            "2025-09-12": [
+                { time: "12:20-13:50", subject: "Физиология", isLecture: false },
+                { time: "14:00-15:30", subject: "Физиология", isLecture: false },
+                { time: "15:40-17:10", subject: "Биохимия", isLecture: false },
+                { time: "17:20-18:50", subject: "Биохимия", isLecture: false }
+            ],
+            "2025-09-13": [],
+            
+            // Октябрь
+            "2025-10-01": [
+                { time: "8:00-9:30", subject: "Сестринское дело", isLecture: false },
+                { time: "10:00-11:30", subject: "Философия", isLecture: false },
+                { time: "12:20-13:50", subject: "Экономика", isLecture: false }
+            ],
+            "2025-10-02": [
+                { time: "8:30-10:00", subject: "Анатомия", isLecture: false },
+                { time: "10:40-12:10", subject: "Ин.яз", isLecture: false },
+                { time: "12:50-14:20", subject: "Введение в информационные технологии", isLecture: false },
+                { time: "16:50-18:20", subject: "БЖД", isLecture: true }
+            ],
+            "2025-10-03": [
+                { time: "12:20-13:50", subject: "Физиология", isLecture: false },
+                { time: "14:00-15:30", subject: "Физиология", isLecture: false },
+                { time: "15:40-17:10", subject: "Биохимия", isLecture: false },
+                { time: "17:20-18:50", subject: "Биохимия", isLecture: false }
+            ],
+            "2025-10-04": [],
+            
+            // Ноябрь
+            "2025-11-01": [
+                { time: "8:30-10:00", subject: "Цифровое здравоохранение", isLecture: false },
+                { time: "10:10-11:40", subject: "Цифровое здравоохранение", isLecture: false }
+            ],
+            
+            // Декабрь
+            "2025-12-01": [
+                { time: "8:30-10:00", subject: "Гистология", isLecture: false },
+                { time: "14:40-16:10", subject: "Анатомия", isLecture: true },
+                { time: "16:20-17:50", subject: "Гистология", isLecture: true }
+            ],
+            "2025-12-02": [
+                { time: "8:30-10:00", subject: "Анатомия", isLecture: false },
+                { time: "10:40-12:10", subject: "Цифровое здравоохранение", isLecture: false },
+                { time: "12:20-13:50", subject: "Цифровое здравоохранение", isLecture: false },
+                { time: "17:10-18:30", subject: "Философия", isLecture: true }
+            ]
+        };
+
+        // Функция для отображения расписания на выбранную дату
+        function showSchedule(date) {
+            const scheduleDiv = document.getElementById('schedule');
+            const dateStr = date.toISOString().split('T')[0];
+            const daySchedule = scheduleData[dateStr] || [];
+            
+            // Форматируем дату для отображения
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const formattedDate = date.toLocaleDateString('ru-RU', options);
+            
+            if (daySchedule.length === 0) {
+                scheduleDiv.innerHTML = `
+                    <div class="day-title">${formattedDate}</div>
+                    <p class="no-classes">В этот день занятий нет</p>
+                `;
+                return;
+            }
+            
+            let tableHTML = `
+                <div class="day-title">${formattedDate}</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Время</th>
+                            <th>Предмет</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            daySchedule.forEach(item => {
+                const lectureClass = item.isLecture ? 'lecture' : '';
+                tableHTML += `
+                    <tr>
+                        <td>${item.time}</td>
+                        <td class="${lectureClass}">${item.subject}</td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += `
+                    </tbody>
+                </table>
+            `;
+            
+            scheduleDiv.innerHTML = tableHTML;
+        }
+        
+        // Обработчик изменения даты
+        document.getElementById('date-selector').addEventListener('change', function(e) {
+            const selectedDate = new Date(e.target.value);
+            showSchedule(selectedDate);
+        });
+        
+        // Установка текущей даты по умолчанию
+        const today = new Date();
+        document.getElementById('date-selector').valueAsDate = today;
+        showSchedule(today);
+    </script>
+</body>
+</html>
